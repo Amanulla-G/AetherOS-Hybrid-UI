@@ -1,0 +1,6 @@
+{
+  "name": "AetherOS",
+  "description": "Hybrid mobile OS blending Android Material You design with iOS fluid gestures, a kinetic custom launcher, and system-wide spring animations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
