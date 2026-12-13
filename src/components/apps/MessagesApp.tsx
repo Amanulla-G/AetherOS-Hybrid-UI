@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { ArrowLeft, Send } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Send } from 'lucide-react';
 import { MaterialPalette, MessageThread } from '../../types/os';
 
 interface MessagesAppProps {
@@ -54,12 +54,25 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
           >
             {activeThread.initials}
           </div>
-          <div>
-            <p className="text-sm font-semibold leading-tight">{activeThread.contactName}</p>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold leading-tight truncate">{activeThread.contactName}</p>
             <p className="text-[11px]" style={{ color: tokens.onSurfaceVariant }}>
               {activeThread.role}
             </p>
           </div>
+          <a
+            href={draft.trim() ? `sms:?body=${encodeURIComponent(draft.trim())}` : 'sms:'}
+            className="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1 shrink-0 transition-transform active:scale-95"
+            style={{
+              backgroundColor: tokens.surfaceContainer,
+              borderColor: tokens.outline,
+              color: tokens.onSurface,
+            }}
+            title="Open in device Messages app"
+          >
+            <ExternalLink className="w-3 h-3" />
+            SMS
+          </a>
         </div>
 
         {/* Messages Stream */}
@@ -118,11 +131,25 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
       className="h-full overflow-y-auto no-scrollbar px-4 pt-2 pb-8 flex flex-col gap-3"
       style={{ color: tokens.onSurface }}
     >
-      <div>
-        <h1 className="text-2xl font-display font-bold tracking-tight">Messages</h1>
-        <p className="text-xs mt-0.5" style={{ color: tokens.onSurfaceVariant }}>
-          {threads.length} active conversations
-        </p>
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <h1 className="text-2xl font-display font-bold tracking-tight">Messages</h1>
+          <p className="text-xs mt-0.5" style={{ color: tokens.onSurfaceVariant }}>
+            {threads.length} active conversations
+          </p>
+        </div>
+        <a
+          href="sms:"
+          className="px-3 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 shrink-0 transition-transform active:scale-95"
+          style={{
+            backgroundColor: tokens.surfaceContainer,
+            borderColor: tokens.outline,
+            color: tokens.onSurface,
+          }}
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+          Device SMS
+        </a>
       </div>
 
       <div className="flex flex-col gap-2">

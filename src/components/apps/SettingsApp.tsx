@@ -1,5 +1,5 @@
-import React from 'react';
-import { Check, Moon, Palette, Sliders, Smartphone, Sun, Zap } from 'lucide-react';
+import React, { useState } from 'react';
+import { Check, Download, Moon, Palette, Sliders, Smartphone, Sun, Zap } from 'lucide-react';
 import { LAUNCHER_STYLES, MATERIAL_PALETTES, SPRING_PROFILES } from '../../data/osDefaults';
 import {
   LauncherStyleId,
@@ -7,6 +7,11 @@ import {
   MaterialSeedId,
   SpringProfileId,
 } from '../../types/os';
+import {
+  downloadAndroidLauncherKit,
+  getRecommendedInstallUrl,
+  isRunningInsideNativeLauncher,
+} from '../../utils/androidLauncherBridge';
 import { PWAInstallButton } from '../os/PWAInstallButton';
 
 interface SettingsAppProps {
@@ -37,6 +42,8 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
   onToggleMaterialIcons,
 }) => {
   const tokens = isDark ? palette.dark : palette.light;
+  const [kitDownloaded, setKitDownloaded] = useState(false);
+  const isNativeLauncher = isRunningInsideNativeLauncher();
 
   return (
     <div
@@ -54,6 +61,68 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
 
       {/* Installable Mobile Package Trigger */}
       <PWAInstallButton variant="panel" />
+
+      {/* Android Default Home Launcher (.APK Source Kit) */}
+      <section
+        className="rounded-2xl p-4 border flex flex-col gap-2.5"
+        style={{
+          backgroundColor: tokens.surfaceContainer,
+          borderColor: tokens.outline,
+        }}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-mono uppercase" style={{ color: tokens.primary }}>
+              Android System Launcher
+            </p>
+            <h2 className="text-sm font-bold mt-0.5">
+              Set AetherOS as Real Phone Home
+            </h2>
+          </div>
+          <Smartphone className="w-4 h-4 shrink-0 mt-0.5" style={{ color: tokens.primary }} />
+        </div>
+
+        {isNativeLauncher ? (
+          <p className="text-xs leading-relaxed" style={{ color: tokens.onSurfaceVariant }}>
+            Native Android bridge active. Installed device apps appear in the App Index and Command Bar.
+          </p>
+        ) : (
+          <>
+            <p className="text-xs leading-relaxed" style={{ color: tokens.onSurfaceVariant }}>
+              Download the complete Android Studio Gradle project (<code>CATEGORY_HOME</code>) to compile an APK and launch every app on your phone through AetherOS.
+            </p>
+            <ol
+              className="text-[11px] leading-relaxed list-decimal list-inside space-y-0.5"
+              style={{ color: tokens.onSurfaceVariant }}
+            >
+              <li>Extract <code>AetherOS-Android-Launcher.zip</code>.</li>
+              <li>Open the folder in Android Studio &amp; click Run or Build APK(s).</li>
+              <li>Install APK and pick AetherOS Launcher as Default Home.</li>
+            </ol>
+            <button
+              type="button"
+              onClick={async () => {
+                await downloadAndroidLauncherKit(getRecommendedInstallUrl());
+                setKitDownloaded(true);
+              }}
+              className="mt-1 py-2.5 px-3.5 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+              style={{ backgroundColor: tokens.primary, color: tokens.onPrimary }}
+            >
+              {kitDownloaded ? (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  Downloaded AetherOS-Android-Launcher.zip
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5" />
+                  Download Android Project (.zip)
+                </>
+              )}
+            </button>
+          </>
+        )}
+      </section>
 
       {/* Theme & Icon Mode Cards */}
       <div className="grid grid-cols-2 gap-2.5">

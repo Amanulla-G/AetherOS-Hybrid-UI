@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Delete, Phone, PhoneOff, User } from 'lucide-react';
+import { Delete, ExternalLink, Phone, PhoneOff, User } from 'lucide-react';
 import { MaterialPalette } from '../../types/os';
 import { soundEngine } from '../../utils/soundEngine';
 
@@ -155,15 +155,30 @@ export const PhoneApp: React.FC<PhoneAppProps> = ({
         ))}
       </div>
 
-      <button
-        type="button"
-        onClick={() => onStartCall(number || 'Maya Lin')}
-        className="w-full max-w-[270px] mx-auto py-3.5 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-transform active:scale-95"
-        style={{ backgroundColor: tokens.primary, color: tokens.onPrimary }}
-      >
-        <Phone className="w-4 h-4" />
-        Start Call
-      </button>
+      <div className="w-full max-w-[270px] mx-auto grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => onStartCall(number || 'Maya Lin')}
+          className="py-3.5 px-3 rounded-2xl font-semibold text-xs flex items-center justify-center gap-1.5 shadow-md transition-transform active:scale-95"
+          style={{ backgroundColor: tokens.primary, color: tokens.onPrimary }}
+        >
+          <Phone className="w-4 h-4 shrink-0" />
+          Aether Call
+        </button>
+
+        <a
+          href={`tel:${number.replace(/[^0-9+*#]/g, '')}`}
+          className="py-3.5 px-3 rounded-2xl border font-semibold text-xs flex items-center justify-center gap-1.5 transition-transform active:scale-95"
+          style={{
+            backgroundColor: tokens.surfaceContainer,
+            borderColor: tokens.outline,
+            color: tokens.onSurface,
+          }}
+        >
+          <ExternalLink className="w-4 h-4 shrink-0" />
+          Device Dialer
+        </a>
+      </div>
     </div>
   );
 };

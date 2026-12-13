@@ -5,13 +5,13 @@ import {
   ChevronRight,
   CloudSun,
   Columns2,
+  ExternalLink,
   FolderOpen,
   Music2,
   Pause,
   Play,
-  Plus,
   Search,
-  Timer,
+  Smartphone,
   X,
 } from 'lucide-react';
 import {
@@ -22,6 +22,11 @@ import {
   MusicTrack,
   NoteItem,
 } from '../../types/os';
+import {
+  getRealInstalledApps,
+  isRunningInsideNativeLauncher,
+  launchRealAndroidApp,
+} from '../../utils/androidLauncherBridge';
 import { AppIcon } from './AppIcon';
 
 interface KineticLauncherProps {
@@ -99,6 +104,12 @@ export const KineticLauncher: React.FC<KineticLauncherProps> = ({
     [apps]
   );
 
+  const nativeLauncher = useMemo(() => isRunningInsideNativeLauncher(), []);
+  const nativeApps = useMemo(
+    () => getRealInstalledApps().sort((a, b) => a.label.localeCompare(b.label)),
+    []
+  );
+
   // Thumb-Zone Universal Command Bar Intelligence
   const inlineMathResult = useMemo(() => tryInlineMath(commandInput), [commandInput]);
   const commandMatches = useMemo(() => {
@@ -108,6 +119,12 @@ export const KineticLauncher: React.FC<KineticLauncherProps> = ({
       (a) => a.name.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)
     );
   }, [apps, commandInput, inlineMathResult]);
+
+  const nativeMatches = useMemo(() => {
+    const q = commandInput.trim().toLowerCase();
+    if (!q || inlineMathResult || !nativeLauncher) return [];
+    return nativeApps.filter((a) => a.label.toLowerCase().includes(q)).slice(0, 6);
+  }, [commandInput, inlineMathResult, nativeApps, nativeLauncher]);
 
   const handleCommandSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,6 +142,12 @@ export const KineticLauncher: React.FC<KineticLauncherProps> = ({
 
     if (commandMatches.length > 0) {
       onOpenApp(commandMatches[0].id);
+      setCommandInput('');
+      return;
+    }
+
+    if (nativeMatches.length > 0) {
+      launchRealAndroidApp(nativeMatches[0].packageName);
       setCommandInput('');
     }
   };
@@ -390,38 +413,91 @@ export const KineticLauncher: React.FC<KineticLauncherProps> = ({
           <div className="w-full shrink-0 h-full flex flex-col gap-3 pl-0.5 overflow-hidden">
             <div className="px-1 pt-1 text-white flex items-center justify-between">
               <h2 className="text-lg font-display font-bold">App Index</h2>
-              <span className="text-[11px] font-mono text-white/65">{apps.length} installed</span>
+              <span className="text-[11px] font-mono text-white/65">
+                {apps.length + nativeApps.length} installed
+              </span>
             </div>
 
-            <div className="flex-1 overflow-y-auto no-scrollbar pb-2 grid grid-cols-2 gap-2.5 content-start">
-              {categories.map((cat) => {
-                const catApps = apps.filter((a) => a.category === cat);
-                return (
-                  <div
-                    key={cat}
-                    className="rounded-2xl p-3 bg-neutral-950/55 backdrop-blur-2xl border border-white/15 text-white"
-                  >
-                    <p className="text-[10px] font-mono text-teal-300 mb-2.5 uppercase">
-                      {cat}
+            <div className="flex-1 overflow-y-auto no-scrollbar pb-2 flex flex-col gap-2.5">
+              {nativeLauncher && nativeApps.length > 0 && (
+                <div className="rounded-2xl p-3 bg-neutral-950/60 backdrop-blur-2xl border border-teal-400/30 text-white">
+                  <div className="flex items-center justify-between mb-2.5">
+                    <p className="text-[10px] font-mono text-teal-300 uppercase">
+                      Installed on Mobile
                     </p>
-                    <div className="grid grid-cols-2 gap-2 place-items-center">
-                      {catApps.map((app) => (
-                        <AppIcon
-                          key={app.id}
-                          app={app}
-                          isDark={isDark}
-                          size="sm"
-                          now={now}
-                          useMaterialTint={useMaterialIcons}
-                          monochromeBg={tokens.primaryContainer}
-                          monochromeTint={tokens.onPrimaryContainer}
-                          onClick={() => onOpenApp(app.id)}
-                        />
-                      ))}
-                    </div>
+                    <span className="text-[10px] font-mono text-white/60">
+                      {nativeApps.length} apps
+                    </span>
                   </div>
-                );
-              })}
+                  <div className="grid grid-cols-3 gap-2">
+                    {nativeApps.map((nativeApp) => (
+                      <button
+                        key={nativeApp.packageName}
+                        type="button"
+                        onClick={() => launchRealAndroidApp(nativeApp.packageName)}
+                        className="rounded-xl p-2 bg-white/8 hover:bg-white/15 border border-white/10 text-left flex flex-col gap-1 transition-transform active:scale-95"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-teal-400/20 text-teal-300 flex items-center justify-center font-display font-bold text-xs">
+                          {nativeApp.label.slice(0, 2).toUpperCase()}
+                        </div>
+                        <span className="text-[11px] font-semibold truncate w-full">
+                          {nativeApp.label}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-2.5 content-start">
+                {categories.map((cat) => {
+                  const catApps = apps.filter((a) => a.category === cat);
+                  return (
+                    <div
+                      key={cat}
+                      className="rounded-2xl p-3 bg-neutral-950/55 backdrop-blur-2xl border border-white/15 text-white"
+                    >
+                      <p className="text-[10px] font-mono text-teal-300 mb-2.5 uppercase">
+                        {cat}
+                      </p>
+                      <div className="grid grid-cols-2 gap-2 place-items-center">
+                        {catApps.map((app) => (
+                          <AppIcon
+                            key={app.id}
+                            app={app}
+                            isDark={isDark}
+                            size="sm"
+                            now={now}
+                            useMaterialTint={useMaterialIcons}
+                            monochromeBg={tokens.primaryContainer}
+                            monochromeTint={tokens.onPrimaryContainer}
+                            onClick={() => onOpenApp(app.id)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {!nativeLauncher && (
+                <button
+                  type="button"
+                  onClick={() => onOpenApp('settings')}
+                  className="rounded-2xl p-3 bg-neutral-950/55 hover:bg-neutral-950/70 backdrop-blur-2xl border border-white/15 text-white text-left flex items-center justify-between gap-2 transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold flex items-center gap-1.5">
+                      <Smartphone className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+                      Launch Real Mobile Apps via APK Kit
+                    </p>
+                    <p className="text-[10px] text-white/65 mt-0.5">
+                      Set AetherOS as Android Default Home in Settings to open installed phone apps.
+                    </p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-white/60 shrink-0" />
+                </button>
+              )}
             </div>
           </div>
         </motion.div>
@@ -430,7 +506,7 @@ export const KineticLauncher: React.FC<KineticLauncherProps> = ({
       {/* Thumb-Zone Universal Command Bar (Better ergonomics than top Spotlight!) */}
       <div className="relative z-20 pt-1.5 pb-2">
         {/* Live Inline Command Suggestions / Math Popover */}
-        {(inlineMathResult || commandMatches.length > 0) && (
+        {(inlineMathResult || commandMatches.length > 0 || nativeMatches.length > 0) && (
           <div className="mb-2 rounded-2xl p-2.5 bg-neutral-950/85 backdrop-blur-2xl border border-white/20 text-white shadow-xl">
             {inlineMathResult && (
               <div className="flex items-center justify-between px-2 py-1">
@@ -440,7 +516,7 @@ export const KineticLauncher: React.FC<KineticLauncherProps> = ({
                 </span>
               </div>
             )}
-            {commandMatches.length > 0 && (
+            {(commandMatches.length > 0 || nativeMatches.length > 0) && (
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
                 {commandMatches.map((m) => (
                   <button
@@ -454,6 +530,20 @@ export const KineticLauncher: React.FC<KineticLauncherProps> = ({
                   >
                     <AppIcon app={m} isDark={isDark} size="xs" now={now} />
                     <span>{m.name}</span>
+                  </button>
+                ))}
+                {nativeMatches.map((nm) => (
+                  <button
+                    key={nm.packageName}
+                    type="button"
+                    onClick={() => {
+                      launchRealAndroidApp(nm.packageName);
+                      setCommandInput('');
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-teal-400/20 hover:bg-teal-400/30 border border-teal-400/30 text-xs font-semibold flex items-center gap-1.5 shrink-0"
+                  >
+                    <ExternalLink className="w-3 h-3 text-teal-300" />
+                    <span>{nm.label}</span>
                   </button>
                 ))}
               </div>
