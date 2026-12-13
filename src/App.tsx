@@ -20,6 +20,8 @@ import {
   SpringProfileId,
 } from './types/os';
 import { AetherPhoneOS } from './components/os/AetherPhoneOS';
+import { PWAInstallButton } from './components/os/PWAInstallButton';
+import { OfflineIndicator } from './components/os/OfflineIndicator';
 
 const PREFS_STORAGE_KEY = 'aether_os_prefs_v1';
 
@@ -121,6 +123,7 @@ export default function App() {
             Exit Fullscreen
           </button>
         )}
+        <OfflineIndicator />
       </div>
     );
   }
@@ -375,6 +378,7 @@ export default function App() {
                 <Lock className="w-3.5 h-3.5" />
                 Lock Screen
               </button>
+              <PWAInstallButton />
             </div>
             <p className="text-xs text-neutral-500 dark:text-neutral-400">
               Active palette: {activePalette.name} · Spring: {SPRING_PROFILES[prefs.springId].label}
@@ -382,6 +386,7 @@ export default function App() {
           </div>
         </section>
       </main>
+      <OfflineIndicator />
     </div>
   );
 }

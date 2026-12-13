@@ -7,6 +7,7 @@ import {
   MaterialSeedId,
   SpringProfileId,
 } from '../../types/os';
+import { PWAInstallButton } from '../os/PWAInstallButton';
 
 interface SettingsAppProps {
   isDark: boolean;
@@ -50,6 +51,9 @@ export const SettingsApp: React.FC<SettingsAppProps> = ({
           OS Preferences
         </h1>
       </div>
+
+      {/* Installable Mobile Package Trigger */}
+      <PWAInstallButton variant="panel" />
 
       {/* Theme & Icon Mode Cards */}
       <div className="grid grid-cols-2 gap-2.5">
